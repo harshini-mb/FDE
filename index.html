@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FDE Launchpad</title>
+<meta name="claude:search" content="A personal progress tracker for becoming a Forward Deployed Engineer. Check off skills and learning resources across four priority levels, track weekly and 90-day milestones, write up shipped projects as case studies, and keep customer playbook notes. Saves in the browser; export and import as JSON. Similar to a study roadmap or habit tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--tx:#12212e;--mut:#5d6d7a;--bd:#d9e1e7;--ac:#0b7f73;--acs:#d8f0ec;--warn:#b86e00;--warns:#fdebcc;--ok:#1b7f3b;--oks:#d9f2e0;--bar:#e3eaee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171f;--card:#16232e;--tx:#e6edf2;--mut:#93a4b1;--bd:#28394618;--bd:#2a3b49;--ac:#3ec9b6;--acs:#12372f;--warn:#f0b04a;--warns:#3a2c10;--ok:#6fd48c;--oks:#12351f;--bar:#243441}}
+:root[data-theme="dark"]{--bg:#0e171f;--card:#16232e;--tx:#e6edf2;--mut:#93a4b1;--bd:#2a3b49;--ac:#3ec9b6;--acs:#12372f;--warn:#f0b04a;--warns:#3a2c10;--ok:#6fd48c;--oks:#12351f;--bar:#243441}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.top{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;display:grid;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+h1{font-size:22px;margin:0;font-weight:700}h2{font-size:17px;margin:0}h3{font-size:15px;margin:0}
+.big{font-size:34px;font-weight:700;line-height:1}
+.bar{height:8px;background:var(--bar);border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .3s}
+.mut{color:var(--mut);font-size:13px}
+select,input[type=text],textarea{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;max-width:100%}
+textarea{width:100%;min-height:70px;resize:vertical}
+input[type=text]{min-width:0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.btn{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 12px}.btn:hover{border-color:var(--ac)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:500}
+.btn.dng{color:#c0392b;border-color:#c0392b66}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--mut)}
+.tab.on{color:var(--tx);border-color:var(--ac);font-weight:500}
+.pill{background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px}.pill.on{background:var(--acs);border-color:var(--ac);color:var(--tx)}
+.nav{margin:14px 0 8px;border-bottom:1px solid var(--bd)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.item{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:9px 0;border-top:1px solid var(--bd);align-items:center}
+.item:first-of-type{border-top:0}
+.item .ctl{grid-column:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item .note{grid-column:2}
+.item.d .t{color:var(--mut);text-decoration:line-through}
+.t a{color:var(--ac)}
+.lk{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;padding:4px 0}.lk a{text-decoration:none;color:var(--tx)}.lk a:hover{border-color:var(--ac)}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--bg);border:1px solid var(--bd);color:var(--mut)}
+.tag.r{background:var(--acs);color:var(--tx)}
+.s1{background:var(--warns);border-color:var(--warn)}.s2{background:var(--oks);border-color:var(--ok)}
+.ib{background:none;border:0;padding:2px 6px;color:var(--mut);font-size:16px}.ib.on{color:var(--warn)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--ac)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.fld{display:grid;gap:3px;margin-bottom:10px}.fld label{font-weight:500;font-size:13px}
+.mo{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.mo>div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;width:min(560px,100%);display:grid;gap:12px}
+.mo textarea{min-height:200px}
+@media (max-width:560px){.big{font-size:28px}.wrap{padding:10px}}
+@media print{.nav,.top .row:last-child{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"></div></div>
+<div id="modal"></div>
+<script>
+const KEY='fde-launchpad-v1',TRACKS=['90-Day FDE Sprint','Placement & DSA Prep','Shipped Client Case Studies'],ST=['Not Started','In Progress','Completed'];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mk=(t,type,url)=>({id:uid(),t,type,url:url||'',st:0,note:'',bm:false,custom:false});
+function seed(){
+const P=[
+['Priority 1: Strong general software engineering','Non-negotiable',['Python + TypeScript','REST APIs','Webhooks','Auth / OAuth','SQL','Git','Debugging unfamiliar codebases','DSA at medium-LeetCode level'],[['NeetCode 150 (coding)','https://neetcode.io/practice'],['FastAPI docs','https://fastapi.tiangolo.com'],['Designing Data-Intensive Applications (Martin Kleppmann)'],['Mode SQL Tutorial','https://mode.com/sql-tutorial'],['Use the Index, Luke','https://use-the-index-luke.com']]],
+['Priority 2: Data and integration work','Core FDE time',['Data pipelines','Messy data cleaning','Data modeling','Connecting to legacy systems','Docker','AWS / GCP / Azure basics','Deployment','Logs and monitoring'],[['Fundamentals of Data Engineering (Reis & Housley)'],['dbt docs','https://docs.getdbt.com'],['Apache Airflow docs','https://airflow.apache.org/docs/'],['AWS Solutions Architect Associate study material','https://aws.amazon.com/certification/certified-solutions-architect-associate/'],['Docker official getting-started guide','https://docs.docker.com/get-started/']]],
+['Priority 3: Applied AI','Modern FDE differentiator',['RAG','Agents','Tool use','Evals','Guardrails','Cost and latency tradeoffs in real customer environments'],[['Anthropic: Building effective agents','https://www.anthropic.com/engineering/building-effective-agents'],['Anthropic docs','https://docs.claude.com'],['OpenAI Cookbook','https://cookbook.openai.com'],['LangGraph docs','https://langchain-ai.github.io/langgraph/'],['DeepLearning.AI short courses','https://www.deeplearning.ai/short-courses/'],['Ragas (evals)','https://docs.ragas.io']]],
+['Priority 4: Customer-facing and role understanding','Separates FDEs from backend engineers',['Requirements discovery','Scoping','Clear docs','Live demos','Handling “this doesn’t work” calls','Saying no diplomatically'],[['Palantir: Dev vs Delta (blog post)'],['Palantir: Day in the life of an FDE (blog post)'],['The Pyramid Principle (Barbara Minto)'],['The Mom Test (Rob Fitzpatrick)'],['Crucial Conversations']]]];
+const m=(w,t)=>({id:uid(),w,t,d:false});
+return{track:TRACKS[0],filter:'all',tab:'road',
+prios:P.map((p,i)=>({id:'p'+(i+1),name:p[0],tag:p[1],items:p[2].map(t=>mk(t,'skill')).concat(p[3].map(r=>mk(r[0],'resource',r[1])))})),
+miles:{[TRACKS[0]]:[m('Weeks 1–2','Python + SQL refresh, start NeetCode'),m('Weeks 3–4','Build an API with auth/OAuth and a webhook'),m('Weeks 5–8','Dockerize and deploy the flour mill app'),m('Weeks 9–12','RAG + evals mini project, write the case study'),m('Day 90','Apply to FDE, solutions and deployment roles')],
+[TRACKS[1]]:[m('Weeks 1–3','Arrays, hashing, two pointers'),m('Weeks 4–6','Trees, graphs, dynamic programming basics'),m('Weeks 7–8','SQL and mock interview rounds')],
+[TRACKS[2]]:[m('Week 1','Fill in the flour mill case study'),m('Week 4','Ship and document a second project'),m('Week 8','Collect one real user quote or metric')]},
+cases:[{id:uid(),title:'Flour Mill Management App',f:{problem:'',constraints:'Multilingual users (Telugu, Kannada, English). Non-technical owner who needs a simple, reliable workflow.',decisions:'Stack: React + FastAPI. ',outcome:'',lessons:''}}],
+notes:{}}}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&Array.isArray(o.prios))return o}}catch(e){}return seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load(),ui={open:new Set(),modal:null,msg:''};
+const items=()=>S.prios.flatMap(p=>p.items),find=id=>items().find(i=>i.id==id);
+const PB=[['req','Requirements discovery','Questions to ask, who the real user is, what “done” looks like…'],['scope','Scoping','What is in/out, trade-offs, how to write a one-page scope…'],['debug','Debugging unfamiliar codebases','Where to start: entry points, logs, tests, git blame…'],['demo','Live demos','Demo script, fallback plan, what to show first…'],['call','Handling tough customer calls','Acknowledge, reproduce, set next step and time…'],['no','Saying no diplomatically','Phrases that work, alternatives to offer…']];
+const L=(y,g,t,m)=>({y,g,t,m});
+const LINKS={
+'Python + TypeScript':L(['Python full course for beginners','TypeScript full course'],['Project-based learning|https://github.com/practical-tutorials/project-based-learning','Type challenges|https://github.com/type-challenges/type-challenges'],['Exercism Python|https://exercism.org/tracks/python','Exercism TypeScript|https://exercism.org/tracks/typescript'],['HackerRank skills tests|https://www.hackerrank.com/skills-verification']),
+'REST APIs':L(['REST API tutorial FastAPI','REST API design best practices'],['public-apis|https://github.com/public-apis/public-apis','Full-stack FastAPI template|https://github.com/fastapi/full-stack-fastapi-template'],['Postman Learning Center|https://learning.postman.com']),
+'Webhooks':L(['webhooks explained','build a webhook receiver'],0,['webhook.site (inspect live webhooks)|https://webhook.site']),
+'Auth / OAuth':L(['OAuth 2.0 explained','OpenID Connect explained'],['Authlib|https://github.com/lepture/authlib'],['OAuth Playground|https://www.oauth.com/playground/','OAuth 2.0 overview|https://oauth.net/2/']),
+'SQL':L(['SQL full course','SQL window functions'],['SQL Murder Mystery|https://github.com/NUKnightLab/sql-mysteries'],['SQLBolt|https://sqlbolt.com','PostgreSQL Exercises|https://pgexercises.com','LeetCode SQL 50|https://leetcode.com/studyplan/top-sql-50/'],['DataLemur|https://datalemur.com','HackerRank SQL|https://www.hackerrank.com/domains/sql']),
+'Git':L(['Git and GitHub for beginners','Git branching and rebase explained'],['GitHub Skills|https://skills.github.com','Pro Git book|https://git-scm.com/book'],['Learn Git Branching|https://learngitbranching.js.org']),
+'Debugging unfamiliar codebases':L(['how to read large codebases','debugging techniques for developers'],['Good first issues|https://goodfirstissue.dev','Developer roadmap|https://github.com/kamranahmedse/developer-roadmap'],['Fix a real bug: Up For Grabs|https://up-for-grabs.net']),
+'DSA at medium-LeetCode level':L(['NeetCode 150 playlist','Data structures and algorithms full course'],['NeetCode solutions|https://github.com/neetcode-gh/leetcode','Tech Interview Handbook|https://github.com/yangshun/tech-interview-handbook','Coding Interview University|https://github.com/jwasham/coding-interview-university'],['LeetCode problems|https://leetcode.com/problemset/','HackerRank Interview Kit|https://www.hackerrank.com/interview/interview-preparation-kit'],['LeetCode contests|https://leetcode.com/contest/','Pramp peer mocks|https://www.pramp.com','interviewing.io|https://interviewing.io']),
+'Data pipelines':L(['Data engineering full course','Airflow tutorial for beginners'],['Data Engineering Zoomcamp|https://github.com/DataTalksClub/data-engineering-zoomcamp','Awesome data engineering|https://github.com/igorbarinov/awesome-data-engineering'],['Airflow tutorial|https://airflow.apache.org/docs/apache-airflow/stable/tutorial/','dbt Learn|https://learn.getdbt.com']),
+'Messy data cleaning':L(['pandas data cleaning tutorial'],['Pandas exercises|https://github.com/guipsamora/pandas_exercises'],['Kaggle Data Cleaning|https://www.kaggle.com/learn/data-cleaning','Kaggle Pandas|https://www.kaggle.com/learn/pandas'],['Clean a messy Kaggle dataset|https://www.kaggle.com/datasets']),
+'Data modeling':L(['data modeling star schema tutorial','Kimball dimensional modeling'],['dbt jaffle shop|https://github.com/dbt-labs/jaffle-shop'],['Mode SQL tutorial|https://mode.com/sql-tutorial']),
+'Connecting to legacy systems':L(['integrating legacy systems APIs','SFTP CSV EDI data integration explained'],['Airbyte connectors|https://github.com/airbytehq/airbyte','Singer taps|https://github.com/singer-io'],['Strangler fig pattern|https://martinfowler.com/bliki/StranglerFigApplication.html']),
+'Docker':L(['Docker tutorial for beginners','Docker Compose tutorial'],['Docker getting-started|https://github.com/docker/getting-started','Example voting app|https://github.com/dockersamples/example-voting-app'],['Play with Docker|https://labs.play-with-docker.com','Killercoda labs|https://killercoda.com']),
+'AWS / GCP / Azure basics':L(['AWS Cloud Practitioner full course','Google Cloud fundamentals','Azure fundamentals AZ-900'],['AWS samples|https://github.com/aws-samples','Google Cloud samples|https://github.com/GoogleCloudPlatform'],['AWS Skill Builder|https://skillbuilder.aws','Google Cloud Skills Boost|https://www.cloudskillsboost.google','Microsoft Learn|https://learn.microsoft.com/training/'],['Tutorials Dojo practice exams|https://tutorialsdojo.com','Whizlabs practice tests|https://www.whizlabs.com']),
+'Deployment':L(['deploy FastAPI to the cloud','CI CD GitHub Actions tutorial'],['GitHub Actions starter workflows|https://github.com/actions/starter-workflows'],['roadmap.sh DevOps|https://roadmap.sh/devops']),
+'Logs and monitoring':L(['Prometheus Grafana tutorial','structured logging Python'],['Prometheus|https://github.com/prometheus/prometheus','Grafana|https://github.com/grafana/grafana'],['Grafana tutorials|https://grafana.com/tutorials/']),
+'RAG':L(['RAG from scratch','RAG evaluation'],['RAG Techniques|https://github.com/NirDiamant/RAG_Techniques','Anthropic cookbook|https://github.com/anthropics/anthropic-cookbook'],['DeepLearning.AI short courses|https://www.deeplearning.ai/short-courses/']),
+'Agents':L(['building AI agents tutorial','LangGraph tutorial'],['GenAI Agents|https://github.com/NirDiamant/GenAI_Agents','LangGraph|https://github.com/langchain-ai/langgraph'],['Anthropic courses|https://github.com/anthropics/courses','Prompt engineering tutorial|https://github.com/anthropics/prompt-eng-interactive-tutorial']),
+'Tool use':L(['LLM tool use function calling tutorial','Model Context Protocol tutorial'],['MCP servers|https://github.com/modelcontextprotocol/servers'],['Tool use docs|https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview']),
+'Evals':L(['LLM evals tutorial','Hamel Husain LLM evals'],['Ragas|https://github.com/explodinggradients/ragas','promptfoo|https://github.com/promptfoo/promptfoo'],['Your AI product needs evals|https://hamel.dev/blog/posts/evals/']),
+'Guardrails':L(['LLM guardrails prompt injection'],['Guardrails AI|https://github.com/guardrails-ai/guardrails','NeMo Guardrails|https://github.com/NVIDIA/NeMo-Guardrails'],['OWASP GenAI Top 10|https://genai.owasp.org'],['Gandalf prompt injection game|https://gandalf.lakera.ai']),
+'Cost and latency tradeoffs in real customer environments':L(['LLM cost optimization prompt caching','LLM latency optimization'],['LiteLLM|https://github.com/BerriAI/litellm'],['Prompt caching docs|https://docs.claude.com/en/docs/build-with-claude/prompt-caching']),
+'Requirements discovery':L(['requirements gathering interview','The Mom Test summary'],0,['The Mom Test site|https://www.momtestbook.com'],['Role-play a discovery call with a friend and record it|']),
+'Scoping':L(['how to scope a software project','Shape Up Basecamp explained'],0,['Shape Up (free book)|https://basecamp.com/shapeup']),
+'Clear docs':L(['technical writing for developers'],['Write the Docs guide|https://www.writethedocs.org/guide/'],['Google Technical Writing course|https://developers.google.com/tech-writing','Diátaxis framework|https://diataxis.fr']),
+'Live demos':L(['how to give a great software demo','Palantir forward deployed engineer'],0,['Palantir blog|https://blog.palantir.com'],['Record yourself demoing the flour mill app and review it|']),
+'Handling “this doesn’t work” calls':L(['handling an angry customer technical support','incident communication'],0,['Atlassian incident handbook|https://www.atlassian.com/incident-management/handbook'],['Crucial Conversations|https://www.cruciallearning.com']),
+'Saying no diplomatically':L(['how to say no professionally','Chris Voss negotiation'],0,0,['Practice: decline a feature and offer an alternative|'])};
+function lk(i){const d=LINKS[i.t]||{},q=s=>'https://www.youtube.com/results?search_query='+encodeURIComponent(s),c=(k,cl,a)=>(a||[]).map(s=>{const[l,u]=s.split('|');return u?`<a class="tag ${cl}" href="${esc(u)}" target="_blank" rel="noopener">${k} ${esc(l)}</a>`:`<span class="tag">${k} ${esc(l)}</span>`}).join('');
+const y=(d.y||[i.t+' tutorial']).map(s=>`<a class="tag" href="${q(s)}" target="_blank" rel="noopener">▶ ${esc(s)}</a>`).join('');
+const g=d.g?c('GitHub:','',d.g):`<a class="tag" href="https://github.com/search?type=repositories&q=${encodeURIComponent(i.t)}" target="_blank" rel="noopener">GitHub: search</a>`;
+return`<div class="lk">${y}${g}${c('Practice:','r',d.t)}${c('Mock:','s1',d.m)}</div>`}
+function bar(p){return`<div class="bar"><i style="width:${p}%"></i></div>`}
+function pctOf(a){return a.length?Math.round(a.filter(i=>i.st==2).length/a.length*100):0}
+function row(i){const sr=i.url||'https://www.google.com/search?q='+encodeURIComponent(i.t),o=ui.open.has(i.id);
+return`<div class="item ${i.st==2?'d':''}"><input type="checkbox" data-chk="${i.id}" ${i.st==2?'checked':''} aria-label="Complete ${esc(i.t)}"><div class="t"><span class="tag ${i.type=='resource'?'r':''}">${i.type}</span> ${i.type=='resource'?`<a href="${esc(sr)}" target="_blank" rel="noopener">${esc(i.t)}</a>${i.url?'':' <span class="mut">(search)</span>'}`:esc(i.t)}</div>
+<div class="ctl"><select data-st="${i.id}" class="tag s${i.st}" aria-label="Status">${ST.map((s,k)=>`<option value="${k}" ${k==i.st?'selected':''}>${s}</option>`).join('')}</select>
+<button class="ib ${i.bm?'on':''}" data-a="bm" data-id="${i.id}" title="Bookmark">${i.bm?'★':'☆'}</button><button class="btn" data-a="note" data-id="${i.id}">${i.note?'Notes •':'Notes'}</button>${i.type=='skill'?`<button class="btn" data-a="links" data-id="${i.id}">Links ${ui.open.has('L'+i.id)?'▴':'▾'}</button>`:''}${i.custom?`<button class="ib" data-a="del" data-id="${i.id}" title="Remove">✕</button>`:''}</div>
+${ui.open.has('L'+i.id)?lk(i):''}${o?`<div class="note"><textarea data-bind="note|${i.id}" placeholder="Key takeaways, links, questions">${esc(i.note)}</textarea></div>`:''}</div>`}
+function roadmap(){const f=S.filter,ok=i=>f=='all'||(f=='prog'&&i.st==1)||(f=='done'&&i.st==2)||(f=='bm'&&i.bm);
+return S.prios.map(p=>{const l=p.items.filter(ok);return`<div class="card"><div class="row"><h2>${esc(p.name)}</h2><span class="tag">${esc(p.tag)}</span><span class="sp"></span><span class="mut">${p.items.filter(i=>i.st==2).length}/${p.items.length} done</span></div><div style="margin:8px 0">${bar(pctOf(p.items))}</div>
+${l.length?l.map(row).join(''):'<p class="mut">Nothing here for this filter.</p>'}
+<div class="row" style="margin-top:10px"><input type="text" id="add-${p.id}" placeholder="Add a skill or resource" data-enter="${p.id}" style="flex:1"><select id="ty-${p.id}"><option value="skill">Skill</option><option value="resource">Resource</option></select><input type="text" id="url-${p.id}" placeholder="Link (optional)" style="width:150px"><button class="btn pri" data-a="add" data-id="${p.id}">Add</button></div></div>`}).join('')}
+function progress(){const ms=S.miles[S.track]||[];
+return`<div class="g2"><div class="card"><h2>Progress by priority</h2>${S.prios.map(p=>`<div style="margin:12px 0"><div class="row"><span>${esc(p.name.replace(/^Priority \d: /,''))}</span><span class="sp"></span><b>${pctOf(p.items)}%</b></div>${bar(pctOf(p.items))}<div class="mut">Skills ${pctOf(p.items.filter(i=>i.type=='skill'))}% · Resources ${pctOf(p.items.filter(i=>i.type=='resource'))}%</div></div>`).join('')}</div>
+<div class="card"><div class="row"><h2>Milestones</h2><span class="sp"></span><span class="mut">${ms.filter(m=>m.d).length}/${ms.length} · ${esc(S.track)}</span></div><div style="margin:8px 0">${bar(ms.length?Math.round(ms.filter(m=>m.d).length/ms.length*100):0)}</div>
+${ms.map(m=>`<div class="row" style="margin:6px 0"><input type="checkbox" data-mchk="${m.id}" ${m.d?'checked':''} aria-label="Milestone done"><input type="text" style="width:104px" value="${esc(m.w)}" data-bind="mw|${m.id}" aria-label="When"><input type="text" class="sp" value="${esc(m.t)}" data-bind="mt|${m.id}" aria-label="Milestone"><button class="ib" data-a="delm" data-id="${m.id}" title="Remove">✕</button></div>`).join('')||'<p class="mut">No milestones for this track yet.</p>'}
+<button class="btn" data-a="addm" style="margin-top:8px">Add milestone</button></div></div>`}
+function cases(){return S.cases.map(c=>`<div class="card"><div class="row"><input type="text" class="sp" style="font-weight:700;font-size:16px" value="${esc(c.title)}" data-bind="ct|${c.id}" aria-label="Case study title"><button class="btn dng" data-a="delc" data-id="${c.id}">Delete</button></div><div style="height:10px"></div>
+${[['problem','Problem','What did the client struggle with, and who is affected?'],['constraints','Constraints','Languages, users’ skills, budget, legacy systems, deadlines'],['decisions','Technical decisions','Stack, trade-offs, what you chose not to build'],['outcome','Outcome','Adoption, time saved, errors reduced, user feedback'],['lessons','What I would do differently','']].map(f=>`<div class="fld"><label>${f[1]}</label><textarea data-bind="cf|${c.id}|${f[0]}" placeholder="${esc(f[2])}">${esc(c.f[f[0]]||'')}</textarea></div>`).join('')}</div>`).join('')+`<button class="btn pri" data-a="addc">New case study</button>`}
+function playbook(){return`<div class="g2">${PB.map(p=>`<div class="card"><h3>${p[1]}</h3><div style="height:8px"></div><textarea data-bind="pn|${p[0]}" style="min-height:130px" placeholder="${esc(p[2])}">${esc(S.notes[p[0]]||'')}</textarea></div>`).join('')}</div>`}
+function render(){const y=scrollY,all=items(),pct=pctOf(all),F=[['all','All'],['prog','In Progress'],['done','Completed'],['bm','Bookmarked']];
+document.getElementById('app').innerHTML=`<div class="top"><div class="row"><h1>FDE Launchpad</h1><span class="sp"></span><button class="btn" data-a="theme">Theme</button><button class="btn" data-a="export">Export</button><button class="btn" data-a="import">Import</button><button class="btn dng" data-a="reset">Reset demo data</button></div>
+<div class="row" style="gap:18px"><div><div class="big">${pct}%</div><div class="mut">${all.filter(i=>i.st==2).length} of ${all.length} items complete</div></div><div class="sp" style="min-width:160px">${bar(pct)}</div><label class="mut">Focus track<br><select data-track>${TRACKS.map(t=>`<option ${t==S.track?'selected':''}>${esc(t)}</option>`).join('')}</select></label></div>
+<div class="row">${F.map(f=>`<button class="pill ${S.filter==f[0]?'on':''}" data-a="filter" data-id="${f[0]}">${f[1]}</button>`).join('')}<span class="mut">Filters apply to the roadmap</span></div></div>
+<div class="tabs nav">${[['road','Skill roadmap'],['prog','Progress and milestones'],['cases','Shipped projects'],['play','Playbook notes']].map(t=>`<button class="tab ${S.tab==t[0]?'on':''}" data-a="tab" data-id="${t[0]}">${t[1]}</button>`).join('')}</div>
+${{road:roadmap,prog:progress,cases:cases,play:playbook}[S.tab]()}`;
+const m=ui.modal,M=document.getElementById('modal');
+M.innerHTML=!m?'':`<div class="mo"><div role="dialog" aria-modal="true">${m=='reset'?`<h2>Reset demo data?</h2><p class="mut">This replaces all progress, notes, milestones and case studies with the starter data. Export first if you want a backup.</p><div class="row"><span class="sp"></span><button class="btn" data-a="close">Keep my data</button><button class="btn dng" data-a="doreset">Reset everything</button></div>`:m=='export'?`<h2>Export backup</h2><p class="mut">Copy this JSON and keep it somewhere safe.</p><textarea id="jx" readonly>${esc(JSON.stringify(S,null,1))}</textarea><div class="row"><span class="mut">${esc(ui.msg)}</span><span class="sp"></span><button class="btn" data-a="close">Close</button><button class="btn pri" data-a="copy">Copy JSON</button></div>`:`<h2>Import backup</h2><p class="mut">Paste previously exported JSON. This replaces your current data.</p><textarea id="jx" placeholder="Paste JSON here"></textarea><div class="row"><span class="mut" style="color:#c0392b">${esc(ui.msg)}</span><span class="sp"></span><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="doimport">Import</button></div>`}</div></div>`;
+scrollTo(0,y)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;let keep=1;
+if(a=='tab')S.tab=id;else if(a=='filter')S.filter=id;
+else if(a=='bm'){const i=find(id);i.bm=!i.bm}
+else if(a=='note'){ui.open.has(id)?ui.open.delete(id):ui.open.add(id);keep=0}
+else if(a=='links'){const k='L'+id;ui.open.has(k)?ui.open.delete(k):ui.open.add(k);keep=0}
+else if(a=='del'){S.prios.forEach(p=>p.items=p.items.filter(i=>i.id!=id))}
+else if(a=='add'){const t=document.getElementById('add-'+id).value.trim();if(!t)return;const i=mk(t,document.getElementById('ty-'+id).value,document.getElementById('url-'+id).value.trim());i.custom=true;S.prios.find(p=>p.id==id).items.push(i)}
+else if(a=='addm'){(S.miles[S.track]=S.miles[S.track]||[]).push({id:uid(),w:'Week ?',t:'New milestone',d:false})}
+else if(a=='delm'){S.miles[S.track]=S.miles[S.track].filter(m=>m.id!=id)}
+else if(a=='addc'){S.cases.push({id:uid(),title:'New case study',f:{}})}
+else if(a=='delc'){S.cases=S.cases.filter(c=>c.id!=id)}
+else if(a=='theme'){const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dark?'light':'dark';keep=0}
+else if(a=='export'||a=='import'||a=='reset'){ui.modal=a;ui.msg='';keep=0}
+else if(a=='close'){ui.modal=null;keep=0}
+else if(a=='copy'){const t=document.getElementById('jx');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{ui.msg='Copied'}).catch(()=>{ui.msg='Press Ctrl/Cmd+C to copy'})}catch(x){ui.msg='Press Ctrl/Cmd+C to copy'}return}
+else if(a=='doreset'){S=seed();ui.modal=null;ui.open.clear()}
+else if(a=='doimport'){try{const o=JSON.parse(document.getElementById('jx').value);if(!o||!Array.isArray(o.prios)||!o.miles||!Array.isArray(o.cases))throw 0;S=o;S.notes=S.notes||{};ui.modal=null}catch(x){ui.msg='That is not a valid FDE Launchpad backup.';render();return}}
+if(keep)save();render()});
+document.addEventListener('change',e=>{const d=e.target.dataset;
+if(d.chk){find(d.chk).st=e.target.checked?2:0}else if(d.st){find(d.st).st=+e.target.value}
+else if(d.mchk){S.miles[S.track].find(m=>m.id==d.mchk).d=e.target.checked}
+else if(d.track!==undefined){S.track=e.target.value}else return;save();render()});
+document.addEventListener('input',e=>{const b=e.target.dataset.bind;if(!b)return;const[k,id,f]=b.split('|'),v=e.target.value;
+if(k=='note')find(id).note=v;else if(k=='mw'||k=='mt'){const m=S.miles[S.track].find(m=>m.id==id);k=='mw'?m.w=v:m.t=v}
+else if(k=='ct')S.cases.find(c=>c.id==id).title=v;else if(k=='cf')S.cases.find(c=>c.id==id).f[f]=v;else if(k=='pn')S.notes[id]=v;save()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset.enter)document.querySelector('[data-a="add"][data-id="'+e.target.dataset.enter+'"]').click();if(e.key=='Escape'&&ui.modal){ui.modal=null;render()}});
+render();
+</script>
+</body>
+</html>
